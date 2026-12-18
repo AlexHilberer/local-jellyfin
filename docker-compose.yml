@@ -1,0 +1,25 @@
+# Jellyfin media server. Media and cache live on the HDD, the config (database, settings) stays on the SD card for speed.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    container_name: jellyfin
+    user: "${JELLYFIN_UID:-1000}:${JELLYFIN_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      JELLYFIN_PublishedServerUrl: ${JELLYFIN_PUBLISHED_URL:-https://jellyfin.hilberer.dev}
+    ports:
+      - "${JELLYFIN_BIND:-0.0.0.0}:${JELLYFIN_PORT:-8096}:8096"
+    volumes:
+      - ./config:/config
+      - ${JELLYFIN_CACHE_DIR:-/mnt/bulk/jellyfin/cache}:/cache
+      - ${MEDIA_DIR:-/mnt/bulk/media}/music:/media/music
+      - ${MEDIA_DIR:-/mnt/bulk/media}/movies:/media/movies
+      - ${MEDIA_DIR:-/mnt/bulk/media}/tvshows:/media/tvshows
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8096/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
