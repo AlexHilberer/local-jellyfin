@@ -17,7 +17,7 @@
 ## First setup
 
 1. Create the folders once (needs root): `sudo mkdir -p /mnt/bulk/media/{music,movies,tvshows} /mnt/bulk/jellyfin/cache && sudo chown -R pi:pi /mnt/bulk/media /mnt/bulk/jellyfin`
-2. `docker compose up -d`, open `https://jellyfin.hilberer.dev` (or `http://<pi>:8096`) and run the wizard. Add the libraries with the paths `/media/music`, `/media/movies`, `/media/tvshows` (the paths inside the container).
+2. `mkdir config` in the checkout (otherwise Docker creates it as root and Jellyfin cannot write to it), then `docker compose up -d`, open `https://jellyfin.hilberer.dev` (or `http://<pi>:8096`) and run the wizard. Add the libraries with the paths `/media/music`, `/media/movies`, `/media/tvshows` (the paths inside the container).
 3. Copy files into the folders, one folder per album or movie (`music/Artist/Album/01 Title.flac`, `movies/Title (2020)/Title (2020).mkv`).
 
 ## Updates
