@@ -17,6 +17,8 @@ services:
       - ${MEDIA_DIR:-/mnt/bulk/media}/music:/media/music
       - ${MEDIA_DIR:-/mnt/bulk/media}/movies:/media/movies
       - ${MEDIA_DIR:-/mnt/bulk/media}/tvshows:/media/tvshows
+    extra_hosts:
+      - "auth.hilberer.dev:host-gateway"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8096/health"]
       interval: 30s
