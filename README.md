@@ -87,6 +87,7 @@ Configured through the plugin API (`POST /sso/OID/Add/jellyfin` with an admin to
 | `defaultUsernameClaim` | `preferred_username` |
 | `newPath` | `true` |
 | `schemeOverride` | `https` |
+| `defaultProvider` | `Jellyfin.Plugin.SSO_Auth.Api.SSOController` |
 
 `schemeOverride: https` is required: Caddy forwards plain HTTP to the container, so without it the plugin sends `redirect_uri=http://jellyfin.hilberer.dev/...`, which authentik rejects (strict redirect URI match).
 
@@ -106,7 +107,7 @@ A small custom CSS rule adds spacing above the button.
 
 The button starts `/sso/OID/start/jellyfin` → authentik login (restricted to `homelab-admins`) → callback `/sso/OID/redirect/jellyfin` → plugin exchanges the code using `/sso/OID/r/jellyfin` and signs the user in. The Jellyfin username is the authentik `preferred_username`; groups in the `groups` claim drive access (`homelab-admins` = Jellyfin administrator) and all media folders are enabled.
 
-The existing local administrator `Alex` was linked to the authentik account `Alex` on the first SSO login (canonical link in `SSO-Auth.xml`). New Jellyfin users are created by the plugin on first SSO login if their group passes the policy. The local `Alex` password still works as a fallback for apps without SSO because `defaultProvider` is left empty; setting it to `Jellyfin.Plugin.SSO_Auth.Api.SSOController` would make the account SSO-only.
+The existing local administrator `Alex` was linked to the authentik account `Alex` on the first SSO login (canonical link in `SSO-Auth.xml`). The account is **SSO-only**: `defaultProvider` in the plugin and the user's `AuthenticationProviderId` are set to `Jellyfin.Plugin.SSO_Auth.Api.SSOController`, so Jellyfin rejects local password logins (`/Users/AuthenticateByName` returns 401 / `InvalidAuthProvider`). Every SSO login with the group `homelab-admins` sets `IsAdministrator: true` and `EnableAllFolders: true`, giving `Alex` full administrator rights on the instance; new Jellyfin users are created by the plugin on first SSO login if their group passes the policy.
 
 ## Notes
 
