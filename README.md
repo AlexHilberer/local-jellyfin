@@ -1,6 +1,6 @@
 # local-jellyfin
 
-[Jellyfin](https://jellyfin.org) as the music server of the homelab (Raspberry Pi), built for music only (no movies or series libraries). Formerly `Jellyfin-media-server-docker`.
+[Jellyfin](https://jellyfin.org) as the music server of the homelab (Raspberry Pi). It serves a single music library; there are no movie or series libraries. Formerly `Jellyfin-media-server-docker`.
 
 ## Where things live
 
@@ -27,11 +27,11 @@ The SSO plugin targets Jellyfin 12 (`targetAbi 12.0.0.0`); check for a matching 
 
 ## Apps
 
-Jellyfin Android and iOS apps, and Finamp for music (a "Spotify clone"), connect to `https://jellyfin.hilberer.dev`.
+The Jellyfin apps for Android and iOS, and the music client Finamp, connect to `https://jellyfin.hilberer.dev`.
 
 ## Single sign-on (authentik)
 
-Jellyfin signs in through authentik (OIDC) using the community plugin [SSO Authentication](https://github.com/giray/jellyfin-plugin-sso) version 4.0.0.5. It is a fork of the archived [9p4/jellyfin-plugin-sso](https://github.com/9p4/jellyfin-plugin-sso), retargeted to Jellyfin 12 (`.NET 10`, `targetAbi 12.0.0.0`); it loads and works on Jellyfin 12.4.0. There is also a separate, newer alternative `be-nj/jellyfin-sso` if the fork stops being maintained.
+Jellyfin signs in through authentik (OIDC) using the community plugin [SSO Authentication](https://github.com/giray/jellyfin-plugin-sso) version 4.0.0.5. It is a fork of the archived [9p4/jellyfin-plugin-sso](https://github.com/9p4/jellyfin-plugin-sso), retargeted to Jellyfin 12 (`.NET 10`, `targetAbi 12.0.0.0`); it loads and works on Jellyfin 12.4.0. An independent alternative is `be-nj/jellyfin-sso`; it has not been evaluated for this setup.
 
 ### Plugin installation
 
@@ -91,7 +91,7 @@ Configured through the plugin API (`POST /sso/OID/Add/jellyfin` with an admin to
 
 ### Login button
 
-The login page shows a **Mit authentik anmelden** button. It is configured via the API under `System/Configuration/Branding` (Dashboard → Branding → Login disclaimer), which writes `config/config/branding.xml`:
+The login page shows a **Mit authentik anmelden** ("Sign in with authentik") button. It is configured via the API under `System/Configuration/Branding` (Dashboard → Branding → Login disclaimer), which writes `config/config/branding.xml`:
 
 ```html
 <form action="https://jellyfin.hilberer.dev/sso/OID/start/jellyfin" method="get">
@@ -105,10 +105,10 @@ A small custom CSS rule adds spacing above the button.
 
 The button starts `/sso/OID/start/jellyfin` → authentik login (restricted to `homelab-admins`) → callback `/sso/OID/redirect/jellyfin` → plugin exchanges the code using `/sso/OID/r/jellyfin` and signs the user in. The Jellyfin username is the authentik `preferred_username`; groups in the `groups` claim drive access (`homelab-admins` = Jellyfin administrator) and all media folders are enabled.
 
-The existing local administrator `Alex` was linked to the authentik account `Alex` on the first SSO login (canonical link in `SSO-Auth.xml`). The account is **SSO-only**: `defaultProvider` in the plugin and the user's `AuthenticationProviderId` are set to `Jellyfin.Plugin.SSO_Auth.Api.SSOController`, so Jellyfin rejects local password logins (`/Users/AuthenticateByName` returns 401 / `InvalidAuthProvider`). Every SSO login with the group `homelab-admins` sets `IsAdministrator: true` and `EnableAllFolders: true`, giving `Alex` full administrator rights on the instance; new Jellyfin users are created by the plugin on first SSO login if their group passes the policy.
+The existing local administrator `Alex` was linked to the authentik account `Alex` on the first SSO login (canonical link in `SSO-Auth.xml`). The account is **SSO-only**: `defaultProvider` in the plugin and the user's `AuthenticationProviderId` are set to `Jellyfin.Plugin.SSO_Auth.Api.SSOController`, so Jellyfin rejects local password logins (`/Users/AuthenticateByName` returns 401 / `InvalidAuthProvider`). Every SSO login with the group `homelab-admins` sets `IsAdministrator: true` and `EnableAllFolders: true`, which gives the user `Alex` administrator rights; the plugin creates new Jellyfin users on their first SSO login if their group passes the policy.
 
 ## Notes
 
-- Transcoding runs in software on the Pi's CPU. Prefer direct play; the downloaded MP3s play directly on phones and Finamp.
-- The library layout is `Artist/Album/Song.mp3`, with metadata from MeTube and the discography tags kept consistent for music apps.
-- Backup: `config/` holds the database, settings, plugin files, SSO configuration (with the OIDC client secret) and branding; keep it private, and know that the media on the HDD is not backed up by the homelab.
+- Transcoding runs in software on the Pi's CPU, so use direct play. MP3 files play directly on phones and in Finamp.
+- The library layout is `Artist/Album/Song.mp3`. MeTube writes the tags, which keeps artists and albums consistent in the music apps.
+- Backup: `config/` holds the database, settings, plugin files, SSO configuration (with the OIDC client secret) and branding; keep it private. The music on the HDD is not backed up by the homelab.
