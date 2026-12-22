@@ -17,7 +17,7 @@
 1. Create the folders once (needs root): `sudo mkdir -p /mnt/bulk/media/music /mnt/bulk/jellyfin/cache && sudo chown -R pi:pi /mnt/bulk/media /mnt/bulk/jellyfin`
 2. `mkdir config` in the checkout (otherwise Docker creates it as root and Jellyfin cannot write to it), then `docker compose up -d`, open `https://jellyfin.hilberer.dev` (or `http://<pi>:8096`) and run the wizard. Add a single music library with the path `/media/music` (the path inside the container).
 3. Install the SSO plugin and connect authentik (see [Single sign-on](#single-sign-on-authentik)); then create the media users through authentik or link existing Jellyfin users.
-4. Copy files into the folders, one folder per artist and album (`music/Artist/Album/Song.mp3`). MeTube writes into the same library automatically.
+4. Copy files into the folders, one folder per artist and album (`music/Artist/Album/Song.mp3`).
 
 ## Updates
 
@@ -110,5 +110,5 @@ The existing local administrator `Alex` was linked to the authentik account `Ale
 ## Notes
 
 - Transcoding runs in software on the Pi's CPU, so use direct play. MP3 files play directly on phones and in Finamp.
-- The library layout is `Artist/Album/Song.mp3`. MeTube writes the tags, which keeps artists and albums consistent in the music apps.
+- The library layout is `Artist/Album/Song.mp3`. Consistent tags keep artists and albums tidy in the music apps.
 - Backup: `config/` holds the database, settings, plugin files, SSO configuration (with the OIDC client secret) and branding; keep it private. The music on the HDD is not backed up by the homelab.
